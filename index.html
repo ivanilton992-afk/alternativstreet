@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlternativStreet</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:#fff}
+
+/* HEADER */
+header{background:linear-gradient(90deg,#000,#0a1cff);padding:20px;text-align:center;color:#fff;position:relative}
+header h1{font-size:1.8rem}
+header p{font-size:1rem;opacity:.9}
+
+.container{max-width:1100px;margin:20px auto;padding:15px}
+
+h2{margin:20px 0 10px;font-size:1.3rem;color:#0a1cff}
+
+/* FILTROS CATEGORIA */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:15px}
+.filtros button{padding:8px 14px;border-radius:20px;border:none;background:#111827;color:#fff;cursor:pointer;transition:0.2s}
+.filtros button.active, .filtros button:hover{background:#0a1cff}
+
+/* BUSCA */
+.pesquisa{display:flex;justify-content:center;margin-bottom:15px}
+.pesquisa input{width:100%;max-width:420px;padding:12px 18px;border-radius:30px;border:none;font-size:1rem}
+
+/* PRODUTOS */
+.produtos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:25px}
+@media(min-width:768px){
+.produtos{grid-template-columns:repeat(4,1fr)}
+}
+.produto{
+  background:#111827;
+  padding:12px;
+  border-radius:16px;
+  text-align:center;
+  position:relative;
+  transition:all .3s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,0.5);
+}
+.produto:hover{
+  transform:translateY(-8px) scale(1.02);
+  box-shadow:0 10px 20px rgba(0,0,0,0.6);
+}
+.produto.destaque{border:2px solid #f59e0b}
+.badge{position:absolute;top:10px;left:10px;background:#f59e0b;color:#000;padding:4px 8px;border-radius:6px;font-size:.7rem;font-weight:bold}
+.produto img{width:100%;height:180px;object-fit:cover;border-radius:12px;transition:0.3s}
+.produto img:hover{transform:scale(1.05)}
+.produto h3{margin:10px 0;font-size:1rem;color:#fff;font-weight:bold}
+.produto span{color:#4f8cff;font-size:.95rem;font-weight:bold}
+.acoes{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  align-items:center;
+  margin-top:8px;
+}
+.acoes button{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  font-size:18px;
+  cursor:pointer;
+  border:none;
+  background:#0a1cff;
+  color:#fff;
+  transition:all 0.2s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,0.4);
+}
+.acoes button:hover{
+  background:#0015b8;
+  transform:scale(1.2);
+  box-shadow:0 6px 14px rgba(0,0,0,0.6);
+}
+.acoes button:active{
+  transform:scale(1.05);
+}
+
+/* CARRINHO TOPO */
+.cart-top{position:fixed;top:15px;right:15px;background:#0a1cff;padding:10px 14px;border-radius:30px;cursor:pointer;z-index:1000;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.cart-top span{background:#fff;color:#0a1cff;padding:2px 7px;border-radius:50%;font-weight:bold;margin-left:6px;font-size:.8rem;display:inline-block;animation-duration:0.3s;}
+
+/* BOTÃO ADM */
+.adm-top{position:fixed;top:15px;left:15px;background:#0b1bf5;color:#000;padding:10px 14px;border-radius:30px;cursor:pointer;z-index:1000;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+
+/* CARRINHO */
+.carrinho{margin-top:25px;background:#111827;padding:18px;border-radius:16px}
+.item-carrinho{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.9rem;color:#fff}
+.total{margin-top:10px;font-size:1rem;color:#4f8cff}
+
+/* BOTÃO FIXO MOBILE */
+@media(max-width:767px){
+.carrinho{position:fixed;bottom:0;left:0;width:100%;border-radius:16px 16px 0 0}
+.container{padding-bottom:200px}
+}
+
+/* MODAL */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);display:none;justify-content:center;align-items:center;z-index:999}
+.modal-content{background:#020617;padding:22px;border-radius:16px;width:92%;max-width:420px}
+.modal-content h2{text-align:center;margin-bottom:15px;font-size:1.2rem;color:#0a1cff}
+.modal-content input, .modal-content select{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:none;font-size:.95rem}
+button{cursor:pointer}
+
+/* Animação do contador */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+.modal-content{
+  position: relative;
+}
+
+.fechar-modal{
+  position:absolute;
+  top:12px;
+  right:14px;
+  font-size:20px;
+  cursor:pointer;
+  color:#fff;
+  z-index:9999;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>AlternativStreet</h1>
+<p>Óculos & Estilo Urbano</p>
+</header>
+
+<div class="adm-top" onclick="abrirADM()">ADM</div>
+<div class="cart-top" onclick="abrirCarrinho()">🛒 <span id="cartCount">0</span></div>
+
+<div class="container">
+<div class="pesquisa">
+<input type="text" placeholder="🔍 Buscar produto..." onkeyup="buscar(this.value)">
+</div>
+
+<div class="filtros" id="filtrosCategorias"></div>
+
+<div id="categorias"></div>
+
+<section class="carrinho">
+<h2>🛒 Carrinho</h2>
+<div id="carrinho"></div>
+<div class="total" id="subtotal">Subtotal: R$ 0,00</div>
+<button onclick="abrirModal()" style="width:100%;margin-top:10px;background:#0a1cff;color:#fff">Finalizar pedido</button>
+</section>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+
+    <span class="fechar-modal" onclick="fecharModal()">✖</span>
+    
+    <h2>📦 Dados para entrega</h2>
+<input id="nome" placeholder="Nome completo">
+<input id="whats" placeholder="WhatsApp">
+<input id="endereco" placeholder="Endereço completo">
+<input id="cep" placeholder="CEP">
+<button onclick="finalizar()" style="width:100%;background:#0a1cff;color:#fff">Enviar para WhatsApp</button>
+</div>
+</div>
+
+<!-- Modal ADM -->
+<div class="modal" id="modalADM">
+<div class="modal-content">
+<h2>🖼️ Área ADM - Atualizar Imagens</h2>
+<select id="admProdutoSelect">
+  <option value="">Selecione um produto</option>
+</select>
+<input type="file" id="admFile">
+<button onclick="salvarImagemFile()" style="width:100%;background:#0a1cff;color:#fff">Salvar Imagem</button>
+<button onclick="fecharADM()" style="width:100%;margin-top:8px;background:#444;color:#fff">Fechar</button>
+</div>
+</div>
+
+<script>
+  const SENHA_ADM = "242814";
+// ===== Configurações =====
+const telefone = "5561981764727";
+const ENTREGA_FIXA = 35;
+
+// ===== Produtos com categorias =====
+let produtos = JSON.parse(localStorage.getItem("produtosADM")) || [
+ {nome:"PLANTARIS PRETA", preco:169.9, destaque:true, img:"", categoria:"PLANTARIS"},
+ {nome:"PENNY (PLASMA)", preco:169.9, destaque:true, img:"", categoria:"PENNY"},
+ {nome:"JULIET 24K AZUL", preco:169.9, destaque:true, img:"", categoria:"JULIET"},
+ {nome:"ROMEU 1", preco:169.9, destaque:true, img:"", categoria:"JULIET"},
+ {nome:"JULIET (X METAL LENTE DARKRUBY)", preco:185.9, destaque:true, img:"", categoria:"JULIET"},
+ {nome:"JULIET (LENTE BLACK)", preco:185.9, destaque:true, img:"", categoria:"JULIET"},
+ {nome:"JULIET (AZUL BEBE)", preco:185.9, destaque:true, img:"", categoria:"JULIET"},
+ {nome:"DOUBLEX (LENTE PRETA)", preco:185.9, destaque:true, img:"", categoria:"DOUBLE X"},
+ {nome:"DOUBLEX (LENTE ESPELHADA)", preco:185.9, destaque:true, img:"", categoria:"DOUBLE X"},
+ {nome:"DOUBLEX (24K BORRACHA BRANCA)", preco:185.9, destaque:true, img:"", categoria:"DOUBLE X"},
+ {nome:"DOUBLEX (METAL PINADA 24K PADRAO)", preco:185.9, destaque:true, img:"", categoria:"DOUBLE X"},
+ {nome:"DART (ROXA)", preco:195.9, destaque:true, img:"", categoria:"DART BOARD"},
+ {nome:"DART (MARROM)", preco:195.9, destaque:true, img:"", categoria:"DART BOARD"},
+ {nome:"DART (PRETA)", preco:195.9, destaque:true, img:"", categoria:"DART BOARD"},
+ {nome:"ROMEU (PLASMA LENTE VERDE)", preco:185.9, destaque:false, img:"", categoria:"ROMEU 1"},
+ {nome:"ROMEU (X-METAL)", preco:185.9, destaque:false, img:"", categoria:"ROMEU 1"},
+ {nome:"ROMEU (24K)", preco:185.9, destaque:false, img:"", categoria:"ROMEU 1"},
+ {nome:"ROMEU 2 (PLASMA)", preco:185.9, destaque:false, img:"", categoria:"ROMEU 2"},
+ {nome:"ROMEU 2 (X-METAL)", preco:185.9, destaque:false, img:"", categoria:"ROMEU 2"},
+ {nome:"R", preco:185.9, destaque:false, img:"", categoria:"ROMEU 2"},
+ {nome:"FLACK (PRETA)", preco:129.9, destaque:false, img:"", categoria:"FLACK 2.0"},
+ {nome:"FLACK (CINZA)", preco:129.9, destaque:false, img:"", categoria:"FLACK 2.0"},
+ {nome:"(FLACK (AZUL)", preco:129.9, destaque:false, img:"", categoria:"FLACK 2.0"},
+ {nome:"(PLATE CINZA)", preco:199.9, destaque:false, img:"", categoria:"PLATE"},
+ {nome:"(PLATE PRETA)", preco:199.9, destaque:false, img:"", categoria:"PLATE"},
+ {nome:"PLATE (LENTE VERMELHA)", preco:199.9, destaque:false, img:"", categoria:"PLATE"},
+ {nome:"PLANTARIS (POD PA)", preco:99.9, destaque:false, img:"", categoria:"PLANTARIS"},
+ {nome:"PLANTARIS (AL BLACK)", preco:99.9, destaque:false, img:"", categoria:"PLANTARIS"},
+ {nome:"PLANTARIS (VERDE)", preco:99.9, destaque:false, img:"", categoria:"PLANTARIS"},
+ {nome:"PLANTARIS (AZUL)", preco:99.9, destaque:false, img:"", categoria:"PLANTARIS"},
+ {nome:"JULIET (LENTE AZUL)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"JULIET (LENTE VERMELHA)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"JULIET (PLASMA AZUL)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"JULIET (24K X-METAL)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"JULIET (24K X-METAL AZUL)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"JULIET (24K X-METAL PRETA)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"ELLIPSE (LENTE AZUL)", preco:199.9, destaque:false, img:"", categoria:"ELLIPSE"},
+ {nome:"ELLIPSE (LENTE VERMELHA)", preco:199.9, destaque:false, img:"", categoria:"ELLIPSE"},
+ {nome:"ELLIPSE (LENTE VERDE)", preco:199.9, destaque:false, img:"", categoria:"ELLIPSE"},
+ {nome:"ELLIPSE", preco:199.9, destaque:false, img:"", categoria:"ELLIPSE"},
+ {nome:"JULIET POLISHED (LENTE PRETA)", preco:185.9, destaque:false, img:"", categoria:"JULIET"},
+ {nome:"RADDAR EV (PRETA)", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR EV (BRANCA)", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR EV (LENTE VERDE)", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR LOCK.", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR LOCK...", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR LOCK....", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"RADDAR LOCK:", preco:99.9, destaque:false, img:"", categoria:"RADDAR"},
+ {nome:"SPLACE (TRANSPERENTE)", preco:175.0, destaque:false, img:"", categoria:"SPLACE"},
+ {nome:"SPLACE (PRETA)", preco:175.0, destaque:false, img:"", categoria:"SPLACE"},
+ {nome:"SPLACE (LENTE VERMELHA)", preco:175.0, destaque:false, img:"", categoria:"SPLACE"},
+ {nome:"SPLACE", preco:175.0, destaque:false, img:"", categoria:"SPLACE"},
+ {nome:"ÓCULOS DE DESCANSO.", preco:89.9, destaque:false, img:"", categoria:"Óculos de Descanso"},
+ {nome:"ÓCULOS DE DESCANSO..", preco:89.9, destaque:false, img:"", categoria:"Óculos de Descanso"},
+ {nome:"ÓCULOS DE DESCANSO...", preco:89.9, destaque:false, img:"", categoria:"Óculos de Descanso"},
+ {nome:"ÓCULOS DE DESCANSO....", preco:89.9, destaque:false, img:"", categoria:"Óculos de Descanso"},
+ {nome:"PIT BOSS PRETA", preco:165.0, destaque:false, img:"", categoria:"PIT BOSS"},
+ {nome:"PIT BOSS MARROM", preco:165.0, destaque:false, img:"", categoria:"PIT BOSS"},
+ {nome:"MONSTER DOG (PRETA LENTE VERMELHA)", preco:165.0, destaque:false, img:"", categoria:"MONSTER DOG"},
+ {nome:"MONSTER DOG (LENTE PRETA)", preco:165.0, destaque:false, img:"", categoria:"MONSTER DOG"},
+ {nome:"MONSTER DOG ", preco:165.0, destaque:false, img:"", categoria:"MONSTER DOG"},
+ {nome:"X Squared (LENTE VERMELHA)", preco:185.9, destaque:false, img:"", categoria:"X Squared"},
+ {nome:"X Squared (LENTE PRETA)", preco:185.9, destaque:false, img:"", categoria:"X Squared"},
+ {nome:"HSTN (PREMIUM)", preco:165.0, destaque:false, img:"", categoria:"HSTN"},
+ {nome:"HSTN (PREMIUM).", preco:165.0, destaque:false, img:"", categoria:"HSTN"},
+ {nome:"GASCAN (PRETA LENTE VERMELHA)", preco:125.0, destaque:false, img:"", categoria:"GASCAN"},
+ {nome:"GASCAN (PRETA)", preco:125.0, destaque:false, img:"", categoria:"GASCAN"},
+ {nome:"GASCAN BRANCA)", preco:125.0, destaque:false, img:"", categoria:"GASCAN"},
+ {nome:"MINUT (PRETA)", preco:99.9, destaque:false, img:"", categoria:"MINUTE"},
+ {nome:"MINUTE (BRANCA)", preco:99.9, destaque:false, img:"", categoria:"MINUTE"},
+ {nome:"MINUTE (LENTE ROXA)", preco:99.9, destaque:false, img:"", categoria:"MINUTE"},
+ {nome:"MINUTE (PRETA KIT BORRA VERDE)", preco:99.9, destaque:false, img:"", categoria:"MINUTE"},
+{nome:"Eye jacket (BEGE)", preco:139.9,destaque:false, img:"", categoria:"Eye jacket"},
+{nome:"Eye jacket (BRANCA)", preco:139.9,destaque:false, img:"", categoria:"Eye jacket"},
+{nome:"Eye jacket (LENTE PRETA)", preco:139.9,destaque:false, img:"", categoria:"Eye jacket"},
+{nome:"Eye jacket (LENTE CINZA)", preco:139.9,destaque:false, img:"", categoria:"Eye jacket"},
+{nome:"MARS JORDAN (LENTE AZUL)", preco:199.9,destaque:false, img:"", categoria:"MARS JORDAN"},
+{nome:"MARS JORDAN (LENTE GOLD CAFE)", preco:199.9,destaque:false, img:"", categoria:"MARS JORDAN"},
+{nome:"(MARS JORDAN)", preco:199.9,destaque:false, img:"", categoria:"MARS JORDAN"}
+
+
+];
+
+let carrinho = [];
+let categoriaFiltro = "Todos";
+
+// ===== Funções =====
+function criarFiltros(){
+  const filtrosDiv = document.getElementById("filtrosCategorias");
+  filtrosDiv.innerHTML="";
+  const categorias = ["Todos", ...new Set(produtos.map(p=>p.categoria))];
+  categorias.forEach(cat=>{
+    const btn = document.createElement("button");
+    btn.innerText = cat;
+    btn.className = cat==="Todos"?"active":"";
+    btn.onclick = ()=>{
+      document.querySelectorAll(".filtros button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      categoriaFiltro = cat;
+      renderCategorias();
+    }
+    filtrosDiv.appendChild(btn);
+  });
+}
+
+function criarCard(p){
+  const qtd = carrinho.find(i => i.nome === p.nome)?.qtd || 0;
+  const card = document.createElement("div");
+  card.className = `produto ${p.destaque?'destaque':''}`;
+  card.dataset.nome = p.nome.toLowerCase();
+  card.innerHTML = `
+    ${p.destaque?'<div class="badge">DESTAQUE</div>':''}
+    <img src="${p.img || 'https://via.placeholder.com/300x200'}">
+    <h3>${p.nome}</h3>
+    <span>R$ ${p.preco.toFixed(2)}</span>
+    <div class="acoes">
+      <button onclick="menos('${p.nome}')">−</button>
+      <strong>${qtd}</strong>
+      <button onclick="mais('${p.nome}')">+</button>
+    </div>
+  `;
+  return card;
+}
+
+function renderCategorias() {
+  const container = document.getElementById("categorias");
+  container.innerHTML = "";
+
+  const destaques = produtos.filter(p => p.destaque).slice(0,4);
+  if(destaques.length && categoriaFiltro === "Todos"){
+    const tituloD = document.createElement("h2");
+    tituloD.innerText = "🔥 Destaques";
+    container.appendChild(tituloD);
+
+    const divD = document.createElement("div");
+    divD.className = "produtos";
+    destaques.forEach(p => divD.appendChild(criarCard(p)));
+    container.appendChild(divD);
+  }
+
+  const categorias = [...new Set(produtos.map(p => p.categoria))];
+  categorias.forEach(cat => {
+    if(categoriaFiltro !== "Todos" && categoriaFiltro !== cat) return;
+    const produtosCat = produtos.filter(p => p.categoria === cat && !p.destaque);
+    if(produtosCat.length){
+      const titulo = document.createElement("h2");
+      titulo.innerText = cat;
+      container.appendChild(titulo);
+
+      const div = document.createElement("div");
+      div.className = "produtos";
+      produtosCat.forEach(p => div.appendChild(criarCard(p)));
+      container.appendChild(div);
+    }
+  });
+}
+
+// Carrinho
+function mais(n){const p=produtos.find(x=>x.nome===n);const i=carrinho.find(x=>x.nome===n);i?i.qtd++:carrinho.push({nome:n,preco:p.preco,qtd:1});atualizar();}
+function menos(n){const i=carrinho.find(x=>x.nome===n);if(!i)return;i.qtd--;if(i.qtd<=0)carrinho=carrinho.filter(x=>x.nome!==n);atualizar();}
+function atualizar(){
+  let sub = 0;
+  carrinhoDiv.innerHTML = "";
+  let totalItens = 0;
+
+  carrinho.forEach(i=>{
+    sub += i.preco * i.qtd;
+    totalItens += i.qtd;
+
+    carrinhoDiv.innerHTML += `
+      <div class="item-carrinho">
+        <span>${i.nome}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button onclick="menos('${i.nome}')" style="width:24px;height:24px;border-radius:50%;border:none;background:#444;color:#fff">−</button>
+          <strong>${i.qtd}</strong>
+          <button onclick="mais('${i.nome}')" style="width:24px;height:24px;border-radius:50%;border:none;background:#0a1cff;color:#fff">+</button>
+        </div>
+        <span>R$ ${(i.preco*i.qtd).toFixed(2)}</span>
+      </div>
+    `;
+  });
+
+  subtotal.innerText = "Subtotal: R$ " + sub.toFixed(2);
+
+  const cartSpan = document.getElementById('cartCount');
+  cartSpan.innerText = totalItens;
+
+  cartSpan.style.animation = 'none';
+  void cartSpan.offsetWidth;
+  cartSpan.style.animation = 'pop 0.3s';
+
+  renderCategorias();
+}
+
+const carrinhoDiv=document.getElementById("carrinho");
+
+function buscar(t){document.querySelectorAll('.produto').forEach(p=>{p.style.display=p.dataset.nome.includes(t.toLowerCase())?'block':'none';});}
+function abrirCarrinho(){document.querySelector('.carrinho').scrollIntoView({behavior:'smooth'});}
+function abrirModal(){if(!carrinho.length)return alert('Carrinho vazio');modal.style.display='flex';}
+function finalizar(){
+  let sub=0;
+  let msg=`🧾 *Pedido*%0A👤 ${nome.value}%0A📞 ${whats.value}%0A📍 ${endereco.value}%0ACEP: ${cep.value}%0A%0A`;
+  carrinho.forEach(i=>{msg+=`• ${i.nome} (${i.qtd}x)%0A`;sub+=i.preco*i.qtd;});
+  msg+=`%0A💰 Subtotal: R$ ${sub.toFixed(2)}`;
+  msg+=`%0A🚚 Entrega: R$ ${ENTREGA_FIXA.toFixed(2)}`;
+  msg+=`%0A✅ *Total: R$ ${(sub+ENTREGA_FIXA).toFixed(2)}*`;
+  window.open(`https://wa.me/${61999926902}?text=${msg}`,'_blank');
+}
+
+// ADM
+const modalADM = document.getElementById("modalADM");
+function abrirADM(){
+  const senha = prompt("Digite a senha do ADM");
+  if(senha !== "242814"){
+    alert("Senha incorreta");
+    return;
+  }
+  popularADM();
+  modalADM.style.display = 'flex';
+}
+
+function fecharADM(){modalADM.style.display='none';}
+function popularADM(){
+  const select = document.getElementById("admProdutoSelect");
+  select.innerHTML = '<option value="">Selecione um produto</option>';
+  produtos.forEach(p=>{
+    const opt = document.createElement("option");
+    opt.value = p.nome;
+    opt.text = p.nome;
+    select.appendChild(opt);
+  });
+}
+function salvarImagemFile(){
+  const nome = document.getElementById("admProdutoSelect").value;
+  const file = document.getElementById("admFile").files[0];
+  if(!nome||!file) return alert("Selecione o produto e a imagem");
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const p = produtos.find(x=>x.nome===nome);
+    p.img = e.target.result;
+    renderCategorias();
+    alert("Imagem atualizada com sucesso!");
+    document.getElementById("admFile").value = "";
+    document.getElementById("admProdutoSelect").value = "";
+  };
+  reader.readAsDataURL(file);
+}
+function fecharModal(){
+  document.getElementById("modal").style.display = "none";
+}
+
+// Inicialização
+criarFiltros();
+renderCategorias();
+</script>
+</body>
+</html>
+  
